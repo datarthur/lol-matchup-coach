@@ -10,7 +10,7 @@ def generate_matchup_advice(champion, enemy, rag_results):
     context = "\n".join(rag_results)
     
     message = client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model="claude-sonnet-4-6",
         max_tokens=1000,
         messages=[
             {
