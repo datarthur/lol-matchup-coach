@@ -1,0 +1,263 @@
+{
+ "Gwen": {
+  "id": "Gwen",
+  "name": "Gwen",
+  "title": "Couturière sacrée",
+  "passive": {
+   "name": "Mille coupures",
+   "description": "Les attaques de Gwen infligent des dégâts magiques supplémentaires selon les PV de la cible. Gwen récupère des PV équivalents à une partie des dégâts que cet effet inflige aux champions. ",
+   "image": {
+    "full": "Gwen_Passive.png",
+    "sprite": "passive1.png",
+    "group": "passive",
+    "x": 96,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "spells": [
+   {
+    "id": "GwenQ",
+    "name": "Tchac, tchac !",
+    "description": "Gwen coupe jusqu'à 6 fois avec ses ciseaux, infligeant des dégâts magiques dans une zone conique. Gwen inflige des dégâts bruts aux unités au centre de la zone et applique sa compétence passive sur eux à chaque coup de ciseaux.",
+    "cooldownBurn": "6.5/5.75/5/4.25/3.5",
+    "image": {
+     "full": "GwenQ.png",
+     "sprite": "spell5.png",
+     "group": "spell",
+     "x": 96,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "GwenW",
+    "name": "Brume sacrée",
+    "description": "Gwen invoque une brume qui la protège des ennemis hors de la zone. Elle ne peut être ciblée que par les ennemis qui entrent dans la brume.",
+    "cooldownBurn": "22/21/20/19/18",
+    "image": {
+     "full": "GwenW.png",
+     "sprite": "spell5.png",
+     "group": "spell",
+     "x": 144,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "GwenE",
+    "name": "Élan incisif",
+    "description": "Gwen effectue une courte ruée, puis gagne de la vitesse d'attaque, de la portée d'attaque et des dégâts magiques <OnHit>à l'impact</OnHit> pendant quelques secondes. Si elle frappe un ennemi pendant cette durée, le délai de récupération de cette compétence est réduit. ",
+    "cooldownBurn": "13/12.5/12/11.5/11",
+    "image": {
+     "full": "GwenE.png",
+     "sprite": "spell5.png",
+     "group": "spell",
+     "x": 192,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "GwenR",
+    "name": "Piqûre",
+    "description": "Gwen lance une aiguille qui ralentit les ennemis touchés, inflige des dégâts magiques et applique Mille coupures sur les champions touchés. <br><br>Cette compétence peut être activée jusqu'à deux fois de plus. Chaque activation lance des aiguilles supplémentaires et inflige plus de dégâts. ",
+    "cooldownBurn": "120/100/80",
+    "image": {
+     "full": "GwenR.png",
+     "sprite": "spell5.png",
+     "group": "spell",
+     "x": 240,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   }
+  ],
+  "allytips": [
+   "Attaquez en continu : en plus d'infliger des dégâts supplémentaires, les attaques de Gwen renforcent ou réinitialisent plusieurs de ses compétences.",
+   "Gwen peut blesser les ennemis hors de sa Brume sacrée, notamment avec son ultime.",
+   "Certaines compétences de Gwen peuvent appliquer sa compétence passive sur des ennemis multiples, alors visez les groupes pour maximiser vos dégâts et vos soins."
+  ],
+  "enemytips": [
+   "La Brume sacrée de Gwen ne la suivra qu'une seule fois. Ensuite, elle se dissipe si Gwen sort de la zone.",
+   "Gwen doit frapper une cible pour pouvoir réactiver son ultime, alors éloignez-vous d'elle.",
+   "Gwen doit enchaîner les attaques pour accroître ses dégâts. Essayez donc de la devancer."
+  ]
+ },
+ "Olaf": {
+  "id": "Olaf",
+  "name": "Olaf",
+  "title": "Berzerker",
+  "passive": {
+   "name": "Rage du berzerker",
+   "description": "Olaf gagne de la vitesse d'attaque et du vol de vie selon ses PV manquants.",
+   "image": {
+    "full": "Olaf_Passive.png",
+    "sprite": "passive3.png",
+    "group": "passive",
+    "x": 336,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "spells": [
+   {
+    "id": "OlafAxeThrowCast",
+    "name": "Déchireuse",
+    "description": "Olaf lance sa hache à l'endroit ciblé, infligeant des dégâts aux ennemis traversés et réduisant leur armure et leur vitesse de déplacement. Si Olaf ramasse la hache, le délai de récupération de cette compétence est réduit.",
+    "cooldownBurn": "9",
+    "image": {
+     "full": "OlafAxeThrowCast.png",
+     "sprite": "spell10.png",
+     "group": "spell",
+     "x": 96,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "OlafFrenziedStrikes",
+    "name": "Force décuplée",
+    "description": "Olaf augmente sa vitesse d'attaque et gagne un bouclier.",
+    "cooldownBurn": "16/15/14/13/12",
+    "image": {
+     "full": "OlafFrenziedStrikes.png",
+     "sprite": "spell10.png",
+     "group": "spell",
+     "x": 144,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "OlafRecklessStrike",
+    "name": "Frappe sauvage",
+    "description": "Olaf attaque avec tant de force qu'il inflige des dégâts physiques bruts non seulement à sa cible, mais aussi à lui-même. Il récupère le coût en PV s'il tue sa cible.",
+    "cooldownBurn": "11/10/9/8/7",
+    "image": {
+     "full": "OlafRecklessStrike.png",
+     "sprite": "spell10.png",
+     "group": "spell",
+     "x": 192,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "OlafRagnarok",
+    "name": "Ragnarok",
+    "description": "Olaf gagne passivement de l'armure et de la résistance magique. Il peut activer cette compétence pour devenir immunisé contre les entraves aussi longtemps qu'il attaque.",
+    "cooldownBurn": "100/90/80",
+    "image": {
+     "full": "OlafRagnarok.png",
+     "sprite": "spell10.png",
+     "group": "spell",
+     "x": 240,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    }
+   }
+  ],
+  "allytips": [
+   "Olaf peut combiner Rage du berzerker, Frappes vicieuses et Ragnarok quand il n'a presque plus de PV pour devenir terriblement puissant.",
+   "L'amélioration des soins par Frappes vicieuses concerne votre Vol de vie et les soins venant de vos alliés."
+  ],
+  "enemytips": [
+   "Olaf devient de plus en plus dangereux au fur et à mesure que ses PV chutent. Conservez vos entraves pour l'achever.",
+   "Empêcher Olaf de récupérer sa hache permet de limiter sa capacité à vous harceler sur une voie.",
+   "Pendant Ragnarok, les défenses d'Olaf sont amoindries mais il devient insensible aux entraves. Si vous ne pouvez pas fuir Olaf pendant Ragnarok, concentrez vos attaques sur lui avec vos alliés."
+  ]
+ },
+ "Yone": {
+  "id": "Yone",
+  "name": "Yone",
+  "title": "Inoublié",
+  "passive": {
+   "name": "Voie du chasseur",
+   "description": "Une attaque de Yone sur deux inflige des dégâts magiques. De plus, ses chances de coup critique sont augmentées.",
+   "image": {
+    "full": "YonePassive.png",
+    "sprite": "passive5.png",
+    "group": "passive",
+    "x": 48,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "spells": [
+   {
+    "id": "YoneQ",
+    "name": "Acier mortel",
+    "description": "Yone donne un coup d'estoc devant lui, blessant tous les ennemis sur une ligne.<br><br>À l'impact, cela lui octroie un effet Tempête menaçante pendant quelques secondes. À 2 effets cumulés, Acier mortel permet à Yone de se ruer vers l'avant dans une rafale de vent qui <status>projette les ennemis dans les airs</status>.",
+    "cooldownBurn": "4",
+    "image": {
+     "full": "YoneQ.png",
+     "sprite": "spell16.png",
+     "group": "spell",
+     "x": 384,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "YoneW",
+    "name": "Fendoir spirituel",
+    "description": "Yone frappe devant lui en blessant tous les ennemis dans une zone conique. Yone obtient un bouclier dont les PV augmentent avec le nombre de champions touchés.<br><br>Les délais de récupération et d'incantation de Fendoir spirituel sont réduits par la vitesse d'attaque.",
+    "cooldownBurn": "14",
+    "image": {
+     "full": "YoneW.png",
+     "sprite": "spell16.png",
+     "group": "spell",
+     "x": 432,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "YoneE",
+    "name": "Libération spirituelle",
+    "description": "L'esprit de Yone quitte son corps et gagne en vitesse de déplacement. Quand cette compétence prend fin, Yone est renvoyé de force dans son corps et une partie des dégâts qu'il a infligés sous forme d'esprit est répétée.",
+    "cooldownBurn": "22/19/16/13/10",
+    "image": {
+     "full": "YoneE.png",
+     "sprite": "spell17.png",
+     "group": "spell",
+     "x": 0,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   },
+   {
+    "id": "YoneR",
+    "name": "Destin scellé",
+    "description": "Yone se téléporte derrière le dernier champion sur une ligne en donnant un coup si puissant qu'il attire vers lui tous les ennemis touchés.",
+    "cooldownBurn": "120/100/80",
+    "image": {
+     "full": "YoneR.png",
+     "sprite": "spell17.png",
+     "group": "spell",
+     "x": 48,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   }
+  ],
+  "allytips": [],
+  "enemytips": []
+ }
+}

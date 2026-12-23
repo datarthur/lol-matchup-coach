@@ -1,17 +1,25 @@
+"""Cache des briefings, un dossier par patch et par version du prompt."""
 import json
-import os
+from pathlib import Path
 
-CACHE_DIR = "cache"
+from src.engine.coach import PROMPT_VERSION
 
-def get_cached_matchup(champion, enemy):
-    path = f"{CACHE_DIR}/{champion.lower()}_vs_{enemy.lower()}.json"
-    if os.path.exists(path):
-        with open(path, "r") as f:
-            return json.load(f)
+CACHE_DIR = Path(__file__).parents[2] / "cache"
+
+
+def _path(champion, enemy, version):
+    patch = ".".join(version.split(".")[:2])  # 16.24.1 -> 16.24
+    return CACHE_DIR / f"{patch}-v{PROMPT_VERSION}" / f"{champion}_vs_{enemy}.json"
+
+
+def get_cached_matchup(champion, enemy, version):
+    path = _path(champion, enemy, version)
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return None
 
-def save_to_cache(champion, enemy, advice):
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    path = f"{CACHE_DIR}/{champion.lower()}_vs_{enemy.lower()}.json"
-    with open(path, "w") as f:
-        json.dump({"champion": champion, "enemy": enemy, "advice": advice}, f)
+
+def save_to_cache(champion, enemy, version, briefing):
+    path = _path(champion, enemy, version)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(briefing, ensure_ascii=False, indent=2), encoding="utf-8")

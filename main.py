@@ -1,21 +1,21 @@
-from src.rag.knowledge_base import create_knowledge_base
-from src.engine.coach import generate_matchup_advice
+"""Test en ligne de commande : python main.py Darius Mordekaiser"""
+import json
+import sys
+
+from src.data.champions import get_champion_detail, get_version
 from src.engine.cache import get_cached_matchup, save_to_cache
+from src.engine.coach import build_prompt, generate_briefing
+from src.rag.knowledge_base import create_knowledge_base, search_matchup
 
-champion = "Darius"
-enemy = "Mordekaiser"
+champion, enemy = sys.argv[1:3] if len(sys.argv) > 2 else ("Darius", "Mordekaiser")
+version = get_version()
 
-# vérifier le cache d'abord
-cached = get_cached_matchup(champion, enemy)
-if cached:
-    print("(depuis le cache)")
-    print(cached["advice"])
-else:
-    # pas en cache, on génère
-    collection = create_knowledge_base()
-    results = collection.query(query_texts=[f"{champion} vs {enemy}"], n_results=2)
-    rag_results = results["documents"][0]
-    
-    advice = generate_matchup_advice(champion, enemy, rag_results)
-    save_to_cache(champion, enemy, advice)
-    print(advice)
+briefing = get_cached_matchup(champion, enemy, version)
+if briefing is None:
+    me = get_champion_detail(champion, version)
+    opponent = get_champion_detail(enemy, version)
+    passages = search_matchup(create_knowledge_base(), me, opponent)
+    briefing = generate_briefing(build_prompt(me, opponent, passages, version))
+    save_to_cache(champion, enemy, version, briefing)
+
+print(json.dumps(briefing, ensure_ascii=False, indent=2))

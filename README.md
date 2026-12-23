@@ -1,168 +1,90 @@
-# 🎮 LoL Matchup Coach
+# LoL Matchup Coach
 
-> Coaching tactique pour League of Legends, généré par IA. Choisis ton matchup, reçois un briefing structuré : power spikes, sorts à surveiller, quand engager, tips concrets.
+Choisis ton champion et celui d'en face : l'app lit leurs sorts dans les données officielles du patch en cours, puis Claude rédige un briefing de lane.
 
-🚀 **[Tester l'app en ligne](https://lol-matchup-coach.streamlit.app)**
+**[Tester l'app en ligne](https://lol-matchup-coach.streamlit.app)**
 
----
+![Écran de l'app : Gwen contre Darius, avec les sorts des deux champions](docs/apercu.jpg)
 
-## 📖 Description
+## Ce que contient un briefing
 
-**LoL Matchup Coach** est une application web qui génère des briefings tactiques personnalisés pour chaque matchup de League of Legends. L'utilisateur sélectionne son champion et celui de l'adversaire, et l'app produit un guide structuré combinant données statistiques, base de connaissances et synthèse par LLM.
+- le matchup en une ou deux phrases ;
+- les moments forts de la partie, avec le champion avantagé à chaque étape ;
+- les fenêtres pour engager ;
+- les sorts adverses à surveiller, avec leur délai de récupération ;
+- trois conseils concrets.
 
-Le projet illustre une architecture **RAG (Retrieval-Augmented Generation)** appliquée à un cas d'usage gaming : récupération de données depuis l'API Riot, recherche sémantique dans une base de connaissances vectorisée, et génération contextuelle via un LLM.
+Un second onglet affiche les sorts des deux champions, sans appel à l'IA.
 
----
+## Comment ça marche
 
-## ✨ Fonctionnalités
-
-- 🎯 **Briefings tactiques personnalisés** par matchup (résumé, power spikes, timings, tips, items)
-- ⚡ **Système de cache** pour servir les matchups déjà générés instantanément
-- 🖼️ **Interface visuelle** avec icônes des champions
-- 🔄 **Données toujours à jour** via Data Dragon (champions, sorts, patches automatiques)
-- 🧠 **RAG sémantique** pour enrichir les briefings avec du contexte qualitatif
-
----
-
-## 🛠️ Stack technique
-
-| Couche | Outil |
-|---|---|
-| **Langage** | Python 3.13 |
-| **Données** | Riot API (Data Dragon) |
-| **Vector DB** | ChromaDB |
-| **Embeddings** | sentence-transformers (HuggingFace, `all-MiniLM-L6-v2`) |
-| **LLM** | Claude Sonnet (Anthropic API) |
-| **Interface** | Streamlit |
-| **Cache** | JSON local |
-| **Déploiement** | Streamlit Cloud |
-| **Versionning** | Git + GitHub |
-
----
-
-## 🏗️ Architecture
-
-```
-Utilisateur
-    │
-    ▼
-┌─────────────────┐
-│   Streamlit UI  │ ◄── Sélection du matchup
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Cache (JSON)   │ ── Si matchup déjà généré → retour instantané
-└────────┬────────┘
-         │ (cache miss)
-         ▼
-┌─────────────────┐     ┌──────────────────┐
-│  Data Dragon    │     │   ChromaDB RAG   │
-│  (Riot API)     │     │   (embeddings)   │
-└────────┬────────┘     └────────┬─────────┘
-         │                       │
-         └───────────┬───────────┘
-                     ▼
-            ┌─────────────────┐
-            │  Claude Sonnet  │  ◄── Synthèse contextuelle
-            │  (Anthropic)    │
-            └────────┬────────┘
-                     │
-                     ▼
-              Briefing structuré
-                     │
-                     ▼
-              Sauvegarde cache
+```mermaid
+flowchart LR
+    A[Choix du matchup] --> B{Déjà en cache<br/>pour ce patch ?}
+    B -- oui --> G[Briefing affiché]
+    B -- non --> C[Sorts des 2 champions<br/>Riot Data Dragon]
+    B -- non --> D[Conseils et notes<br/>ChromaDB]
+    C --> E[Prompt]
+    D --> E
+    E --> F[Claude<br/>réponse en JSON]
+    F --> G
 ```
 
----
+1. **Les sorts sont envoyés tels quels.** On sait toujours quels sorts comptent dans un matchup : pas besoin de les chercher, ils vont directement dans le prompt.
+2. **La recherche sémantique sert aux conseils.** ChromaDB contient les conseils officiels de Riot et les notes de [`knowledge/notes.json`](knowledge/notes.json). Un filtre garde ceux du matchup, puis les plus proches sont retenus.
+3. **La réponse suit un schéma JSON.** L'interface affiche donc toujours les mêmes sections, avec les bonnes icônes.
+4. **Le cache est rangé par patch.** Un nouveau patch ne réutilise pas un briefing écrit pour l'ancien.
 
-## 🚀 Installation locale
+## Stack
 
-### Prérequis
+Python 3.13, Streamlit, ChromaDB, sentence-transformers (`all-MiniLM-L6-v2`), API Claude (Sonnet), Riot Data Dragon, pytest.
 
-- Python 3.13+
-- Une clé API Anthropic (récupérable sur [console.anthropic.com](https://console.anthropic.com))
+## Lancer le projet
 
-### Étapes
+Il faut Python 3.13 et une [clé API Anthropic](https://console.anthropic.com).
 
 ```bash
-# Cloner le repo
 git clone https://github.com/datarthur/lol-matchup-coach.git
 cd lol-matchup-coach
-
-# Créer et activer un environnement virtuel
 python3 -m venv venv
-source venv/bin/activate  # macOS/Linux
-# venv\Scripts\activate   # Windows
-
-# Installer les dépendances
+source venv/bin/activate        # Windows : venv\Scripts\activate
 pip install -r requirements.txt
-
-# Configurer la clé API
 echo "ANTHROPIC_API_KEY=ta_clé_ici" > .env
-
-# Lancer l'app
 streamlit run app.py
 ```
 
-L'app sera accessible sur `http://localhost:8501`.
+En ligne de commande : `python main.py Darius Mordekaiser`
 
----
+Pour changer de modèle, ajoute `CLAUDE_MODEL` dans `.env`.
 
-## 📁 Structure du projet
+Les tests n'appellent ni Riot ni Claude :
 
-```
-lol-matchup-coach/
-├── app.py                    # Interface Streamlit
-├── main.py                   # Script de test en ligne de commande
-├── requirements.txt          # Dépendances Python
-├── .env                      # Variables d'environnement (non versionné)
-├── .gitignore
-├── cache/                    # Briefings générés (cache JSON)
-└── src/
-    ├── data/
-    │   └── champions.py      # Récupération données Riot Data Dragon
-    ├── rag/
-    │   └── knowledge_base.py # Initialisation de la base ChromaDB
-    └── engine/
-        ├── coach.py          # Génération des briefings via Claude
-        └── cache.py          # Système de cache
+```bash
+pip install pytest
+python -m pytest
 ```
 
----
+## Ajouter une note
 
-## 🧠 Comment ça fonctionne
+Ajoute une entrée dans `knowledge/notes.json`. `champion` est celui que tu joues, `opponent` celui que tu affrontes, et `null` veut dire « n'importe lequel ». Les noms sont ceux de Riot (`MonkeyKing` pour Wukong).
 
-1. **Récupération des données** — Au démarrage, l'app interroge Data Dragon (API publique de Riot) pour récupérer la liste des champions et leurs sorts du patch en cours.
+```json
+{"champion": null, "opponent": "Darius", "text": "Darius est vulnérable quand il n'a plus son E."}
+```
 
-2. **Recherche RAG** — Quand un matchup est demandé, ChromaDB cherche dans sa base de connaissances vectorisée les fragments textuels les plus pertinents (similarité sémantique via embeddings).
+## Limites
 
-3. **Génération LLM** — Les fragments récupérés + les noms des champions sont envoyés à Claude Sonnet via un prompt structuré. Le modèle synthétise un briefing tactique personnalisé.
+- Le briefing est rédigé par une IA : il peut contenir des erreurs de jugement.
+- Riot ne publie pas de conseils pour une vingtaine de champions, surtout les plus récents. Leurs briefings reposent sur les sorts et les notes.
+- L'app n'utilise pas de statistiques de victoire et ne recommande ni objets ni runes.
+- Chaque nouveau briefing consomme des crédits API.
 
-4. **Cache** — Le résultat est sauvegardé dans un fichier JSON. Les requêtes suivantes pour le même matchup sont servies instantanément, sans nouvel appel API.
+## Pistes
 
----
-
-## ⚠️ Limitations connues
-
-- **Wukong** apparaît sous le nom interne `MonkeyKing` dans le sélecteur. C'est le nom utilisé par l'API Riot historiquement. Un mapping pourra être ajouté dans une version future.
-- **Coût des appels LLM** — Chaque génération de briefing consomme des crédits API Anthropic. Le système de cache limite ce coût en évitant de régénérer les matchups déjà demandés.
-- **Base RAG initiale réduite** — La base de connaissances qualitative est en cours d'enrichissement. Pour les matchups peu documentés, l'app s'appuie principalement sur les connaissances pré-entraînées du LLM.
-
----
-
-## 🗺️ Améliorations prévues
-
-- [ ] Pré-génération en batch des matchups via Ollama (Llama 3 local) pour réduire les coûts
-- [ ] Sélecteur de rôle (top, mid, jungle, bot, support)
-- [ ] Enrichissement de la base RAG avec des guides scrapés
-- [ ] Affichage des stats de matchup (win rate, gold diff)
-- [ ] Mapping des noms internes Riot (MonkeyKing → Wukong, etc.)
-- [ ] Mode "live" avec récupération automatique du matchup en cours
+- Enrichir les notes de matchup
+- Choix du rôle
+- Statistiques de matchup
 
 ---
 
-## 📄 Licence
-
-Ce projet est un projet personnel à but pédagogique. League of Legends est une marque déposée de Riot Games, Inc. Ce projet n'est pas affilié à Riot Games.
+Projet personnel. League of Legends est une marque de Riot Games, Inc. Ce projet n'est pas affilié à Riot Games.

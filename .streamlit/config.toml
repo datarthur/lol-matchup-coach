@@ -1,0 +1,8 @@
+[theme]
+base = "dark"
+primaryColor = "#4aa3df"
+backgroundColor = "#11151b"
+secondaryBackgroundColor = "#1b222c"
+textColor = "#e8ebef"
+baseRadius = "small"
+headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap, sans-serif"

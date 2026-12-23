@@ -1,0 +1,12 @@
+[
+  {
+    "champion": "MonkeyKing",
+    "opponent": "Darius",
+    "text": "Wukong gagne niveau 1 contre Darius avec Embrasement (Ignite)."
+  },
+  {
+    "champion": null,
+    "opponent": "Darius",
+    "text": "Darius est vulnérable quand il n'a plus son E."
+  }
+]
