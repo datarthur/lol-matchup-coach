@@ -64,6 +64,23 @@ pip install pytest
 python -m pytest
 ```
 
+## Version web (Vercel)
+
+Une nouvelle version sans Streamlit, plus rapide à ouvrir, se trouve dans `public/` (la page) et `api/briefing.py` (l'appel à Claude).
+
+- La page lit les champions directement chez Riot. Seule la rédaction du briefing passe par le serveur, qui garde la clé API.
+- Un matchup n'a qu'une dizaine de conseils possibles : ils sont tous envoyés à Claude, sans base vectorielle.
+- Vercel garde une copie des briefings déjà rédigés, séparée pour chaque patch.
+
+En local, avec `ANTHROPIC_API_KEY` dans `.env` :
+
+```bash
+pip install -r api/requirements.txt
+python dev.py        # http://localhost:8000
+```
+
+Pour la mettre en ligne : importer le dépôt sur [Vercel](https://vercel.com/new) et ajouter la variable `ANTHROPIC_API_KEY`. Aucun autre réglage n'est nécessaire.
+
 ## Ajouter une note
 
 Ajoute une entrée dans `knowledge/notes.json`. `champion` est celui que tu joues, `opponent` celui que tu affrontes, et `null` veut dire « n'importe lequel ». Les noms sont ceux de Riot (`MonkeyKing` pour Wukong).

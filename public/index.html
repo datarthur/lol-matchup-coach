@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoL Matchup Coach</title>
+<meta name="description" content="Choisis deux champions de League of Legends et reçois un briefing de lane, écrit à partir des sorts du patch en cours.">
+<meta name="theme-color" content="#0e141c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://ddragon.leagueoflegends.com">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>LoL Matchup Coach</h1>
+  <a href="https://github.com/datarthur/lol-matchup-coach">Code sur GitHub</a>
+</header>
+
+<main>
+  <div class="arena">
+    <button class="side me" id="pick-me" type="button">
+      <img class="splash" alt="">
+      <span class="who"><small>Ton champion</small><b></b><i></i><u>Changer</u></span>
+    </button>
+    <button class="side enemy" id="pick-enemy" type="button">
+      <img class="splash" alt="">
+      <span class="who"><small>Ton adversaire</small><b></b><i></i><u>Changer</u></span>
+    </button>
+    <button class="swap" id="swap" type="button" aria-label="Inverser les deux champions" title="Inverser">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-4-4M17 17H5l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <p class="status" id="status" role="status">Chargement des champions…</p>
+
+  <section class="action" id="action" hidden>
+    <button class="cta" id="generate" type="button">Générer le briefing</button>
+    <p>Claude lit les sorts des deux champions et t'écrit un plan de lane.</p>
+  </section>
+
+  <section id="briefing" class="briefing" tabindex="-1" hidden></section>
+
+  <section id="spells" class="spells" hidden>
+    <h2>Les sorts, face à face</h2>
+    <div id="spell-rows"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="patch"></p>
+  <p>Projet personnel, non affilié à Riot Games. League of Legends est une marque de Riot Games, Inc.</p>
+</footer>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <div class="picker-head">
+    <h2 id="picker-title"></h2>
+    <button type="button" id="picker-close">Fermer</button>
+    <input type="search" id="search" placeholder="Chercher un champion" aria-label="Chercher un champion" autocomplete="off">
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Aucun champion ne correspond.</p>
+</dialog>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
