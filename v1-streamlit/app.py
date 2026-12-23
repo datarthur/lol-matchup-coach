@@ -1,19 +1,24 @@
+import sys
 from html import escape
+from pathlib import Path
 
 import requests
 import streamlit as st
 from anthropic import AnthropicError
 
-from src.data.champions import (
+sys.path.insert(0, str(Path(__file__).parents[1]))  # pour utiliser le dossier src commun
+
+from cache import get_cached_matchup, save_to_cache
+from knowledge_base import create_knowledge_base, search_matchup
+
+from src.champions import (
     get_champion_detail,
     get_champions,
     get_version,
     icon_url,
     splash_url,
 )
-from src.engine.cache import get_cached_matchup, save_to_cache
-from src.engine.coach import build_prompt, generate_briefing
-from src.rag.knowledge_base import create_knowledge_base, search_matchup
+from src.coach import build_prompt, generate_briefing
 
 st.set_page_config(page_title="LoL Matchup Coach", page_icon="⚔️", layout="wide")
 

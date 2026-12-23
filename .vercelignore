@@ -1,12 +1,6 @@
-# Fichiers de la version Streamlit et du développement, inutiles sur Vercel
-/app.py
-/main.py
+# Fichiers inutiles au site en ligne
+/v1-streamlit
 /dev.py
-/requirements.txt
-/src/rag/knowledge_base.py
-/src/engine/cache.py
-/.streamlit
-/cache
 /docs
 /tests
 /venv

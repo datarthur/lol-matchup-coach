@@ -5,7 +5,7 @@ from pathlib import Path
 import chromadb
 from chromadb.utils import embedding_functions
 
-NOTES_PATH = Path(__file__).parents[2] / "knowledge" / "notes.json"
+NOTES_PATH = Path(__file__).parents[1] / "knowledge" / "notes.json"
 ANY = "*"  # la note vaut quel que soit le champion
 
 

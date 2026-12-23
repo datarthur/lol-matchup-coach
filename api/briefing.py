@@ -14,9 +14,9 @@ from anthropic import AnthropicError
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from src.data.champions import get_champion_detail, get_champions, get_version
-from src.engine.coach import build_prompt, generate_briefing
-from src.rag.passages import get_passages
+from src.champions import get_champion_detail, get_champions, get_version
+from src.coach import build_prompt, generate_briefing
+from src.passages import get_passages
 
 # Vercel garde une copie de chaque briefing jusqu'à 30 jours, pour ne pas repayer Claude
 # à chaque visite. Le patch est dans l'adresse : un nouveau patch donne un nouveau briefing.

@@ -1,4 +1,4 @@
-"""Construction du prompt et appel à Claude."""
+"""Étape 3 : construction du prompt et rédaction du briefing par Claude."""
 import json
 import os
 
@@ -8,9 +8,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DEFAULT_MODEL = "claude-sonnet-4-6"
-
-# À augmenter quand le prompt ou le schéma change : les anciens briefings sont ignorés
-PROMPT_VERSION = 2
 
 
 def _object(**properties):

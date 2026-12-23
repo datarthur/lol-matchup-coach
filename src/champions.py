@@ -1,4 +1,4 @@
-"""Récupération des données officielles des champions (Riot Data Dragon)."""
+"""Étape 1 : les sorts et conseils officiels des champions (Riot Data Dragon)."""
 import html
 import re
 

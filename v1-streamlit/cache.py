@@ -2,9 +2,10 @@
 import json
 from pathlib import Path
 
-from src.engine.coach import PROMPT_VERSION
+CACHE_DIR = Path(__file__).parent / "cache"
 
-CACHE_DIR = Path(__file__).parents[2] / "cache"
+# À augmenter quand le prompt ou le schéma change : les anciens briefings sont ignorés
+PROMPT_VERSION = 2
 
 
 def _path(champion, enemy, version):

@@ -6,8 +6,7 @@ import pytest
 import requests
 
 from api import briefing as api
-from src.rag.passages import get_passages
-from tests.test_coach import GWEN, OLAF, YONE
+from tests.champions import GWEN, OLAF, YONE
 
 URL = "/api/briefing?me=Gwen&enemy=Olaf&patch=16.24.1"
 
@@ -67,10 +66,3 @@ def test_failures_are_not_cached(get, monkeypatch, error):
     monkeypatch.setattr(api, "generate_briefing", fail)
     status, cache, _ = get(URL)
     assert (status, cache) == (502, "no-store")
-
-
-def test_passages_only_concern_this_matchup():
-    assert get_passages(GWEN, OLAF) == GWEN["ally_tips"] + OLAF["enemy_tips"]
-    darius = {"id": "Darius", "enemy_tips": []}
-    wukong = {"id": "MonkeyKing", "ally_tips": []}
-    assert len(get_passages(wukong, darius)) == 2

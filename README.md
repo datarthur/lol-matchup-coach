@@ -20,25 +20,38 @@ Les sorts des deux champions sont comparés sous le briefing, sans appel à l'IA
 
 ```mermaid
 flowchart LR
-    A[Choix du matchup] --> B{Déjà rédigé<br/>pour ce patch ?}
-    B -- oui --> G[Briefing affiché]
-    B -- non --> C[Sorts des 2 champions<br/>Riot Data Dragon]
-    B -- non --> D[Conseils de Riot<br/>et notes du matchup]
-    C --> E[Prompt]
-    D --> E
-    E --> F[Claude<br/>réponse en JSON]
-    F --> G
+    A[Choix du matchup] --> B[1. Sorts officiels<br/>champions.py]
+    B --> C[2. Conseils du matchup<br/>passages.py]
+    C --> D[3. Rédaction par Claude<br/>coach.py]
+    D --> E[Briefing affiché]
 ```
 
-1. **La page est statique.** Elle lit les champions directement chez Riot, donc elle s'ouvre sans attendre de serveur.
-2. **Seule la rédaction passe par le serveur** (`api/briefing.py`), qui garde la clé API.
-3. **Les sorts et les conseils du matchup sont envoyés à Claude.** Il n'y a qu'une dizaine de conseils possibles par matchup : ils tiennent tous dans le prompt.
-4. **La réponse suit un schéma JSON.** La page affiche donc toujours les mêmes sections, avec les bonnes icônes.
-5. **Vercel garde une copie des briefings**, séparée pour chaque patch.
+1. **Les sorts.** L'app récupère les sorts des deux champions dans les données officielles de Riot, pour le patch en cours.
+2. **Les conseils.** Elle ajoute les conseils de Riot et mes notes qui concernent ce matchup.
+3. **La rédaction.** Claude reçoit le tout et répond dans un format fixe (JSON), que la page met en forme.
 
-## Stack
+La clé API reste côté serveur. Vercel garde une copie des briefings déjà rédigés, séparée pour chaque patch.
 
-HTML, CSS et JavaScript sans framework, Python 3.13, API Claude (Sonnet), Riot Data Dragon, Vercel, pytest.
+## Organisation du projet
+
+| Dossier | Contenu |
+|---|---|
+| `public/` | La page web : HTML, CSS et JavaScript |
+| `api/` | Le serveur, qui reçoit la demande de briefing |
+| `src/` | Les trois étapes : sorts, conseils, rédaction |
+| `knowledge/` | Mes notes de matchup |
+| `tests/` | Les tests |
+| `v1-streamlit/` | La première version du projet |
+
+## Deux versions
+
+| | Première version | Version actuelle |
+|---|---|---|
+| **Interface** | Streamlit | Page web, hébergée sur Vercel |
+| **Conseils** | Recherche dans une base vectorielle (ChromaDB) | Tous les conseils du matchup envoyés à Claude |
+| **Pourquoi** | Apprendre le RAG et tester l'idée | S'ouvrir vite, avec moins de code à maintenir |
+
+Un matchup n'a qu'une dizaine de conseils possibles : la base vectorielle était trop lourde pour si peu de texte. Les détails sont dans [`v1-streamlit/`](v1-streamlit/).
 
 ## Lancer le projet
 
@@ -56,23 +69,14 @@ python dev.py                   # http://localhost:8000
 
 Pour changer de modèle, ajoute `CLAUDE_MODEL` dans `.env`.
 
-Pour le mettre en ligne : importer le dépôt sur [Vercel](https://vercel.com/new), choisir « Other » dans « Application Preset » et ajouter la variable `ANTHROPIC_API_KEY`.
-
-## Première version : Streamlit et ChromaDB
-
-La première version (`app.py`) cherche les conseils dans une base vectorielle, avec ChromaDB et sentence-transformers. Elle est plus lente à ouvrir, mais son code reste dans le dépôt. `requirements.txt` contient ses dépendances et celles des tests.
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
 Les tests n'appellent ni Riot ni Claude :
 
 ```bash
 pip install pytest
-python -m pytest
+python -m pytest tests
 ```
+
+Pour le mettre en ligne : importer le dépôt sur [Vercel](https://vercel.com/new), choisir « Other » dans « Application Preset » et ajouter la variable `ANTHROPIC_API_KEY`.
 
 ## Ajouter une note
 
