@@ -2,9 +2,9 @@
 
 Choisis ton champion et celui d'en face : l'app lit leurs sorts dans les données officielles du patch en cours, puis Claude rédige un briefing de lane.
 
-**[Tester l'app en ligne](https://lol-matchup-coach.streamlit.app)**
+**[Tester l'app en ligne](https://lol-matchup-coach-dun.vercel.app)**
 
-![Écran de l'app : Gwen contre Darius, avec les sorts des deux champions](docs/apercu.jpg)
+![La page d'accueil : Gwen contre Darius, avec le bouton pour générer le briefing et les sorts face à face](docs/apercu.jpg)
 
 ## Ce que contient un briefing
 
@@ -14,30 +14,31 @@ Choisis ton champion et celui d'en face : l'app lit leurs sorts dans les donnée
 - les sorts adverses à surveiller, avec leur délai de récupération ;
 - trois conseils concrets.
 
-Un second onglet affiche les sorts des deux champions, sans appel à l'IA.
+Les sorts des deux champions sont comparés sous le briefing, sans appel à l'IA.
 
 ## Comment ça marche
 
 ```mermaid
 flowchart LR
-    A[Choix du matchup] --> B{Déjà en cache<br/>pour ce patch ?}
+    A[Choix du matchup] --> B{Déjà rédigé<br/>pour ce patch ?}
     B -- oui --> G[Briefing affiché]
     B -- non --> C[Sorts des 2 champions<br/>Riot Data Dragon]
-    B -- non --> D[Conseils et notes<br/>ChromaDB]
+    B -- non --> D[Conseils de Riot<br/>et notes du matchup]
     C --> E[Prompt]
     D --> E
     E --> F[Claude<br/>réponse en JSON]
     F --> G
 ```
 
-1. **Les sorts sont envoyés tels quels.** On sait toujours quels sorts comptent dans un matchup : pas besoin de les chercher, ils vont directement dans le prompt.
-2. **La recherche sémantique sert aux conseils.** ChromaDB contient les conseils officiels de Riot et les notes de [`knowledge/notes.json`](knowledge/notes.json). Un filtre garde ceux du matchup, puis les plus proches sont retenus.
-3. **La réponse suit un schéma JSON.** L'interface affiche donc toujours les mêmes sections, avec les bonnes icônes.
-4. **Le cache est rangé par patch.** Un nouveau patch ne réutilise pas un briefing écrit pour l'ancien.
+1. **La page est statique.** Elle lit les champions directement chez Riot, donc elle s'ouvre sans attendre de serveur.
+2. **Seule la rédaction passe par le serveur** (`api/briefing.py`), qui garde la clé API.
+3. **Les sorts et les conseils du matchup sont envoyés à Claude.** Il n'y a qu'une dizaine de conseils possibles par matchup : ils tiennent tous dans le prompt.
+4. **La réponse suit un schéma JSON.** La page affiche donc toujours les mêmes sections, avec les bonnes icônes.
+5. **Vercel garde une copie des briefings**, séparée pour chaque patch.
 
 ## Stack
 
-Python 3.13, Streamlit, ChromaDB, sentence-transformers (`all-MiniLM-L6-v2`), API Claude (Sonnet), Riot Data Dragon, pytest.
+HTML, CSS et JavaScript sans framework, Python 3.13, API Claude (Sonnet), Riot Data Dragon, Vercel, pytest.
 
 ## Lancer le projet
 
@@ -48,14 +49,23 @@ git clone https://github.com/datarthur/lol-matchup-coach.git
 cd lol-matchup-coach
 python3 -m venv venv
 source venv/bin/activate        # Windows : venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r api/requirements.txt
 echo "ANTHROPIC_API_KEY=ta_clé_ici" > .env
-streamlit run app.py
+python dev.py                   # http://localhost:8000
 ```
 
-En ligne de commande : `python main.py Darius Mordekaiser`
-
 Pour changer de modèle, ajoute `CLAUDE_MODEL` dans `.env`.
+
+Pour le mettre en ligne : importer le dépôt sur [Vercel](https://vercel.com/new), choisir « Other » dans « Application Preset » et ajouter la variable `ANTHROPIC_API_KEY`.
+
+## Première version : Streamlit et ChromaDB
+
+La première version (`app.py`) cherche les conseils dans une base vectorielle, avec ChromaDB et sentence-transformers. Elle est plus lente à ouvrir, mais son code reste dans le dépôt. `requirements.txt` contient ses dépendances et celles des tests.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
 Les tests n'appellent ni Riot ni Claude :
 
@@ -63,23 +73,6 @@ Les tests n'appellent ni Riot ni Claude :
 pip install pytest
 python -m pytest
 ```
-
-## Version web (Vercel)
-
-Une nouvelle version sans Streamlit, plus rapide à ouvrir, se trouve dans `public/` (la page) et `api/briefing.py` (l'appel à Claude).
-
-- La page lit les champions directement chez Riot. Seule la rédaction du briefing passe par le serveur, qui garde la clé API.
-- Un matchup n'a qu'une dizaine de conseils possibles : ils sont tous envoyés à Claude, sans base vectorielle.
-- Vercel garde une copie des briefings déjà rédigés, séparée pour chaque patch.
-
-En local, avec `ANTHROPIC_API_KEY` dans `.env` :
-
-```bash
-pip install -r api/requirements.txt
-python dev.py        # http://localhost:8000
-```
-
-Pour la mettre en ligne : importer le dépôt sur [Vercel](https://vercel.com/new) et ajouter la variable `ANTHROPIC_API_KEY`. Aucun autre réglage n'est nécessaire.
 
 ## Ajouter une note
 
