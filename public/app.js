@@ -2,9 +2,11 @@
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 const LANG = "fr_FR";
 const KEYS = ["Q", "W", "E", "R"];
+const EXAMPLES = [["Gwen", "Darius"], ["Ahri", "Zed"], ["Jinx", "Caitlyn"], ["Thresh", "Blitzcrank"]];
+const HOME_TITLE = "Prépare ta lane avant la partie";
 
 const $ = (id) => document.getElementById(id);
-const state = { version: "", champions: {}, ids: { me: "Gwen", enemy: "Darius" }, picking: "me" };
+const state = { version: "", champions: {}, ids: { me: null, enemy: null }, picking: "me" };
 const details = new Map();
 const briefings = new Map();
 
@@ -65,6 +67,13 @@ function spellCard(spell, text = spell.text) {
 function showSide(side) {
   const champion = state.champions[state.ids[side]];
   const button = $(`pick-${side}`);
+  button.classList.toggle("vacant", !champion);
+  button.querySelector("u").textContent = champion ? "Changer" : "Choisir";
+  if (!champion) {
+    button.querySelector("b").textContent = side === "me" ? "Ton champion" : "Ton adversaire";
+    button.querySelector("i").textContent = "";
+    return;
+  }
   button.querySelector("b").textContent = champion.name;
   button.querySelector("i").textContent = champion.title;
   const splash = button.querySelector(".splash");
@@ -76,15 +85,39 @@ function showSide(side) {
   }
 }
 
-async function showMatchup() {
-  const key = matchupKey();
+// Accueil tant qu'il manque un champion, duel dès que les deux sont choisis
+function render({ push = false } = {}) {
+  const ready = Boolean(state.ids.me && state.ids.enemy);
+  document.body.classList.toggle("home", !ready);
   showSide("me");
   showSide("enemy");
-  history.replaceState(null, "", `?${new URLSearchParams(state.ids)}`);
-  document.title = `${state.champions[state.ids.me].name} contre ${state.champions[state.ids.enemy].name} · LoL Matchup Coach`;
   setStatus("");
-  $("briefing").hidden = true;
   resetButton();
+  $("briefing").hidden = true;
+  $("spells").hidden = true;
+  $("examples").hidden = ready;
+  const url = ready ? `?${new URLSearchParams(state.ids)}` : location.pathname;
+  history[push ? "pushState" : "replaceState"](null, "", url);
+  if (ready) {
+    showMatchup();
+  } else {
+    $("headline").textContent = HOME_TITLE;
+    document.title = "LoL Matchup Coach";
+  }
+}
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  const [me, enemy] = [params.get("me"), params.get("enemy")];
+  const valid = me !== enemy && Object.hasOwn(state.champions, me) && Object.hasOwn(state.champions, enemy);
+  state.ids = valid ? { me, enemy } : { me: null, enemy: null };
+}
+
+async function showMatchup() {
+  const key = matchupKey();
+  const duel = `${state.champions[state.ids.me].name} contre ${state.champions[state.ids.enemy].name}`;
+  $("headline").textContent = duel;
+  document.title = `${duel} · LoL Matchup Coach`;
   try {
     const [mine, theirs] = await Promise.all([loadDetail(state.ids.me), loadDetail(state.ids.enemy)]);
     if (key !== matchupKey()) return; // un autre matchup a été choisi entre-temps
@@ -187,11 +220,24 @@ function filterGrid() {
 
 function choose(id) {
   const other = state.picking === "me" ? "enemy" : "me";
+  const fromHome = document.body.classList.contains("home");
   // choisir le champion d'en face revient à inverser les rôles
   if (state.ids[other] === id) state.ids[other] = state.ids[state.picking];
   state.ids[state.picking] = id;
   $("picker").close();
-  showMatchup();
+  render({ push: fromHome && Boolean(state.ids[other]) });
+  if (!state.ids[other]) openPicker(other); // depuis l'accueil, on enchaîne sur l'autre champion
+}
+
+function buildExamples() {
+  const portrait = (id) => el("img", { src: `${DDRAGON}/cdn/img/champion/loading/${id}_0.jpg`, alt: "", loading: "lazy" });
+  $("duels").replaceChildren(...EXAMPLES.filter((duel) => duel.every((id) => state.champions[id])).map(([me, enemy]) => {
+    const button = el("button", { type: "button", className: "duel" },
+      el("span", { className: "art" }, portrait(me), portrait(enemy)),
+      el("strong", {}, `${state.champions[me].name} contre ${state.champions[enemy].name}`));
+    button.onclick = () => { state.ids = { me, enemy }; render({ push: true }); scrollTo(0, 0); };
+    return button;
+  }));
 }
 
 function buildGrid() {
@@ -216,15 +262,12 @@ async function start() {
     setStatus("Les serveurs de Riot ne répondent pas. Recharge la page dans quelques minutes.", true);
     return;
   }
-  const params = new URLSearchParams(location.search);
-  const [me, enemy] = [params.get("me"), params.get("enemy")];
-  if (me !== enemy && Object.hasOwn(state.champions, me) && Object.hasOwn(state.champions, enemy)) state.ids = { me, enemy };
-
   $("patch").textContent = `Données : Riot Data Dragon, patch ${state.version}.`;
   buildGrid();
+  buildExamples();
   $("pick-me").onclick = () => openPicker("me");
   $("pick-enemy").onclick = () => openPicker("enemy");
-  $("swap").onclick = () => { state.ids = { me: state.ids.enemy, enemy: state.ids.me }; showMatchup(); };
+  $("swap").onclick = () => { state.ids = { me: state.ids.enemy, enemy: state.ids.me }; render(); };
   $("generate").onclick = generate;
   $("search").oninput = filterGrid;
   $("search").onkeydown = (event) => {
@@ -235,7 +278,9 @@ async function start() {
   };
   $("picker-close").onclick = () => $("picker").close();
   $("picker").onclick = (event) => { if (event.target === $("picker")) $("picker").close(); };
-  showMatchup();
+  addEventListener("popstate", () => { $("picker").close(); readUrl(); render(); });
+  readUrl();
+  render();
 }
 
 start();

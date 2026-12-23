@@ -21,9 +21,36 @@ h3 {font-size: 1.5rem;}
 main, .top, footer {width: min(1120px, 100% - 2.5rem); margin-inline: auto;}
 
 .top {display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0;}
-.top h1 {font-size: 1.6rem;}
+.top .brand {font: 700 1.6rem/1.1 var(--title); color: var(--ink); text-decoration: none;}
 .top a {color: var(--soft);}
 .top a:hover {color: var(--ink);}
+
+/* L'accueil */
+.intro {padding: 2.5rem 0 2.25rem; display: grid; gap: .9rem;}
+.intro h1 {font-size: clamp(2.7rem, 7vw, 5rem); line-height: .98; letter-spacing: -.01em;}
+.intro p {margin: 0; font-size: 1.25rem; color: var(--soft); max-width: 54ch; text-wrap: pretty;}
+body:not(.home) .intro {position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);}
+.home .arena {height: 280px; min-height: 0;}
+.side.vacant.me {background: #2f7db5;}
+.side.vacant.enemy {background: #c4483b;}
+.side.vacant:hover {filter: brightness(1.12);}
+.side.vacant .splash {display: none;}
+.arena .side.vacant .who {background: none; border: 0;}
+.side.vacant .who small {display: none;}
+.side.vacant .who b {font-size: clamp(1.9rem, 4vw, 3rem);}
+.who i:empty {display: none;}
+.side.vacant .who u {justify-self: start; margin-top: .7rem; padding: .5rem 1.1rem; border-radius: 8px; background: rgb(8 14 21 / .82); color: #fff; font-size: 1.0625rem; font-weight: 700; text-decoration: none;}
+.side.vacant.enemy .who u {justify-self: end;}
+.home .swap {display: none;}
+.examples {padding: 2.75rem 0 3rem;}
+.duels {display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.1rem;}
+.duel {border: 0; padding: 0; background: none; display: grid; align-content: start; gap: .55rem; text-align: left;}
+.duel .art {position: relative; display: block; height: 170px; border-radius: 8px; overflow: hidden; background: var(--panel);}
+.duel img {position: absolute; top: 0; height: 100%; width: 62%; object-fit: cover; object-position: 50% 12%; transition: transform .4s;}
+.duel img:first-child {left: 0; clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%);}
+.duel img:last-child {right: 0; clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%);}
+.duel:hover img {transform: scale(1.05);}
+.duel strong {font: 700 1.3rem/1.15 var(--title);}
 
 /* Le face à face */
 .arena {position: relative; display: grid; grid-template-columns: 1fr 1fr; height: min(440px, 56vh); min-height: 330px;}
@@ -112,6 +139,12 @@ dialog::backdrop {background: rgb(4 8 13 / .8);}
   .who {padding: 4rem 1.1rem 1rem;}
   .me .who {padding-right: 1.1rem; padding-bottom: 2.4rem; border-bottom: 0; border-left: 6px solid var(--me);}
   .enemy .who {padding-left: 1.1rem; border-bottom: 0; border-right: 6px solid var(--enemy);}
+  .intro {padding: 1.25rem 0 1.5rem;}
+  .intro p {font-size: 1.125rem;}
+  .home .arena {height: auto; grid-auto-rows: 168px;}
+  .side.vacant.enemy .who {padding-top: 2rem;}
+  .duels {grid-template-columns: 1fr 1fr;}
+  .duel .art {height: 130px;}
   .action {flex-direction: column; text-align: center;}
   .cta {width: 100%;}
   .spike {width: 88%;}

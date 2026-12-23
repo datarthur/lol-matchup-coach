@@ -6,26 +6,40 @@
 <title>LoL Matchup Coach</title>
 <meta name="description" content="Choisis deux champions de League of Legends et reçois un briefing de lane, écrit à partir des sorts du patch en cours.">
 <meta name="theme-color" content="#0e141c">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lol-matchup-coach-dun.vercel.app/">
+<meta property="og:title" content="LoL Matchup Coach">
+<meta property="og:description" content="Choisis ton champion et ton adversaire : l'app te prépare un plan de lane, écrit par l'IA à partir des sorts du patch en cours.">
+<meta property="og:image" content="https://lol-matchup-coach-dun.vercel.app/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LoL Matchup Coach sur ordinateur et sur téléphone">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 <header class="top">
-  <h1>LoL Matchup Coach</h1>
+  <a class="brand" href="/">LoL Matchup Coach</a>
   <a href="https://github.com/datarthur/lol-matchup-coach">Code sur GitHub</a>
 </header>
 
 <main>
+  <div class="intro">
+    <h1 id="headline">Prépare ta lane avant la partie</h1>
+    <p>Choisis ton champion et ton adversaire. L'app lit leurs sorts dans le patch en cours, puis Claude t'écrit un plan de lane.</p>
+  </div>
+
   <div class="arena">
     <button class="side me" id="pick-me" type="button">
       <img class="splash" alt="">
-      <span class="who"><small>Ton champion</small><b></b><i></i><u>Changer</u></span>
+      <span class="who"><small>Ton champion</small><b></b><i></i><u></u></span>
     </button>
     <button class="side enemy" id="pick-enemy" type="button">
       <img class="splash" alt="">
-      <span class="who"><small>Ton adversaire</small><b></b><i></i><u>Changer</u></span>
+      <span class="who"><small>Ton adversaire</small><b></b><i></i><u></u></span>
     </button>
     <button class="swap" id="swap" type="button" aria-label="Inverser les deux champions" title="Inverser">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-4-4M17 17H5l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -33,6 +47,11 @@
   </div>
 
   <p class="status" id="status" role="status">Chargement des champions…</p>
+
+  <section class="examples" id="examples" hidden>
+    <h2>Ou essaie un de ces duels</h2>
+    <div class="duels" id="duels"></div>
+  </section>
 
   <section class="action" id="action" hidden>
     <button class="cta" id="generate" type="button">Générer le briefing</button>

@@ -4,7 +4,7 @@ Choisis ton champion et celui d'en face : l'app lit leurs sorts dans les donnée
 
 **[Tester l'app en ligne](https://lol-matchup-coach-dun.vercel.app)**
 
-![La page d'accueil : Gwen contre Darius, avec le bouton pour générer le briefing et les sorts face à face](docs/apercu.jpg)
+![LoL Matchup Coach sur ordinateur et sur téléphone](docs/apercu.jpg)
 
 ## Ce que contient un briefing
 
